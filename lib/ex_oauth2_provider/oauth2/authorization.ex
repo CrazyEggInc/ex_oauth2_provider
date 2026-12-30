@@ -19,14 +19,21 @@ defmodule ExOauth2Provider.Authorization do
   def preauthorize(resource_owner, request, config \\ []) do
     case validate_response_type(request, config) do
       {:error, :invalid_response_type} ->
-        unsupported_response_type(resource_owner, request, config)
+        preauthorize_error(resource_owner, request, Error.unsupported_response_type(), config)
 
       {:error, :missing_response_type} ->
-        invalid_request(resource_owner, request, config)
+        preauthorize_error(resource_owner, request, Error.invalid_request(), config)
 
       {:ok, token_module} ->
         token_module.preauthorize(resource_owner, request, config)
     end
+  end
+
+  defp preauthorize_error(resource_owner, request, error, config) do
+    resource_owner
+    |> Utils.prehandle_request(request, config)
+    |> Error.add_error(error)
+    |> Response.preauthorize_response(config)
   end
 
   @doc """
