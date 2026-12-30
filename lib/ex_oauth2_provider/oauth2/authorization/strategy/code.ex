@@ -84,8 +84,11 @@ defmodule ExOauth2Provider.Authorization.Code do
   ## Response
       {:ok, client, scopes}                                         # Show request page with client and scopes
       {:error, %{error: error, error_description: _}, http_status}  # Show error page with error and http status
-      {:redirect, redirect_uri}                                     # Redirect
+      {:redirect, redirect_uri}                                     # Redirect with a code (authorized earlier)
       {:native_redirect, %{code: code}}                             # Redirect to :show page
+
+  A refused request is always `{:error, error, http_status}`, also when its redirect URI is registered: the resource
+  owner has not approved the client, so the caller shows the error instead of sending the browser to the client.
   """
   @spec preauthorize(Schema.t(), map(), keyword()) ::
           Response.success() | Response.error() | Response.redirect() | Response.native_redirect()

@@ -71,6 +71,22 @@ defmodule ExOauth2Provider.Authorization.CodeTest do
     @valid_verifier String.duplicate("a", 43)
     @valid_challenge Base.url_encode64(:crypto.hash(:sha256, @valid_verifier), padding: false)
 
+    test "#preauthorize/3 does not redirect a public client without PKCE to its redirect_uri", %{
+      resource_owner: resource_owner,
+      application: application
+    } do
+      QueryHelpers.change!(application,
+        client_type: "public",
+        secret: "",
+        redirect_uri: "https://example.com/callback"
+      )
+
+      request = Map.put(@valid_request, "redirect_uri", "https://example.com/callback")
+
+      assert Authorization.preauthorize(resource_owner, request, otp_app: :ex_oauth2_provider) ==
+               {:error, @invalid_request, :bad_request}
+    end
+
     test "#authorize/3 requires valid S256 PKCE for public clients", %{
       resource_owner: resource_owner,
       application: application

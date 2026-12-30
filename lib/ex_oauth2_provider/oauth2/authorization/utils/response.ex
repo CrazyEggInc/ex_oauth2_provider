@@ -23,8 +23,10 @@ defmodule ExOauth2Provider.Authorization.Utils.Response do
   def preauthorize_response({:ok, %{client: client, request: %{"scope" => scopes}}}, _config),
     do: {:ok, client, Scopes.to_list(scopes)}
 
-  def preauthorize_response({:error, %{error: error} = params}, config),
-    do: build_response(params, error, config)
+  # Nobody has approved the client yet, and a redirect URI is whatever its registrant chose, so a refused request is
+  # answered to the caller and never redirected (open redirection, RFC 9700 section 4.11.2).
+  def preauthorize_response({:error, params}, _config),
+    do: build_standard_response(params, nil)
 
   @doc false
   @spec authorize_response({:ok, map()} | {:error, map()}, keyword()) ::
